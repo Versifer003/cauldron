@@ -1,0 +1,116 @@
+@import 'tailwindcss';
+
+/* Direction (unslop pass): cosy, storybook, a little mischievous. An old wizarding library after dark.
+   Warm espresso/parchment neutrals, antique gold as the one accent, used rarely.
+   Signature: the three rising bubbles from the logo's cauldron, the only divider mark. */
+@theme {
+  --color-burgundy: #35151f;
+  --color-forest: #183b30;
+  --color-gold: #c7a46a;
+  --color-gold-ink: #7d5f2c; /* gold dark enough for text on parchment */
+  --color-parchment: #f1e6d0;
+  --color-espresso: #30231e;
+  --color-cream: #faf4e9;
+  --color-night: #1b110e;
+
+  --font-display: 'Arima Madurai', Georgia, serif;
+  --font-body: 'Lora', Georgia, serif;
+  --font-hand: 'Homemade Apple', cursive;
+
+  --ease-spell: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+}
+/* Big screens: everything is sized in rem, so raising the root size scales type, spacing and the
+   content width together instead of leaving a small column in the middle of a 2560px monitor. */
+@media (min-width: 1920px) { html { font-size: 112.5%; } }
+@media (min-width: 2400px) { html { font-size: 125%; } }
+body {
+  margin: 0;
+  background: var(--color-espresso);
+  color: var(--color-espresso);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+::selection {
+  background: var(--color-gold);
+  color: var(--color-night);
+}
+:focus-visible {
+  outline: 2px solid var(--color-gold);
+  outline-offset: 3px;
+}
+
+/* Texture/ornament classes live in the components layer so Tailwind utilities (e.g. `fixed`) still win. */
+@layer components {
+  /* old paper, as the brief asks: a faint grain on the parchment colour, nothing else */
+  .paper {
+    background-color: var(--color-parchment);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .25 0 0 0 0 .15 0 0 0 .08 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+  .paper-cream {
+    background-color: var(--color-cream);
+  }
+
+  /* antique double rule with diamonds, for the two parchment panels */
+  .antique-frame {
+    position: relative;
+    border: 1px solid rgb(125 95 44 / 0.45);
+    box-shadow:
+      inset 0 0 0 6px var(--color-parchment),
+      inset 0 0 0 7px rgb(125 95 44 / 0.25);
+  }
+  .antique-frame::before,
+  .antique-frame::after {
+    content: '';
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    background: var(--color-gold-ink);
+    transform: rotate(45deg);
+    left: calc(50% - 4px);
+  }
+  .antique-frame::before { top: -4px; }
+  .antique-frame::after { bottom: -4px; }
+
+  .drop-cap::first-letter {
+    float: left;
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: 4.4em;
+    line-height: 0.8;
+    padding: 0.08em 0.12em 0 0;
+    color: var(--color-burgundy);
+  }
+}
+
+/* golden snitch: a slow, small hover; wings beat calmly */
+@keyframes hover {
+  0%, 100% { transform: translate(0, 0) rotate(-2deg); }
+  50% { transform: translate(4px, -8px) rotate(1deg); }
+}
+@keyframes flutter {
+  0%, 100% { transform: rotate(0deg) scaleY(1); }
+  50% { transform: rotate(-10deg) scaleY(0.88); }
+}
+.snitch { animation: hover 12s ease-in-out infinite; }
+.wing-l, .wing-r { transform-box: fill-box; }
+.wing-l { transform-origin: 92% 70%; animation: flutter 0.7s ease-in-out infinite; }
+.wing-r { transform-origin: 8% 70%; animation: flutter 0.7s ease-in-out infinite reverse; }
+
+/* cauldron bubbles rising from the footer emblem */
+@keyframes rise {
+  0% { transform: translateY(0) scale(0.6); opacity: 0; }
+  20% { opacity: 0.8; }
+  100% { transform: translateY(-40px) scale(1); opacity: 0; }
+}
+.bubble { animation: rise 4s ease-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .snitch, .wing-l, .wing-r, .bubble { animation: none; }
+  .bubble { opacity: 0.6; }
+}
